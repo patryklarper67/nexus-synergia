@@ -1,0 +1,9 @@
+{
+    "custom/nexus": {
+        "exec": "$HOME/.local/bin/nexus --json average",
+        "interval": 600,
+        "return-type": "json",
+        "on-click": "$HOME/.local/bin/nexus --toggle",
+        "on-click-right": "$HOME/.local/bin/nexus --sync"
+    }
+}

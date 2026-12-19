@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $EUID -ne 0 ]] || { echo "Uruchom bez sudo."; exit 1; }
+[[ -f ${APPIMAGE:-} ]] || { echo "Uruchom plik AppImage z --install."; exit 1; }
+root=$(cd -- "$(dirname -- "$0")" && pwd -P)
+dest="$HOME/.local/bin"
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+opt="$HOME/.local/opt/nexus"
+id=pl.nexus.Synergia
+case "$HOME" in *['"$%\`']*|*$'\n'*) echo 'Nietypowa ścieżka katalogu domowego. Użyj wersji przenośnej.';exit 1;;esac
+if [[ -e "$dest/nexus" || -e "$opt/NEXUS.AppImage" || -e "$units/nexus.service" ]]; then
+ if ! grep -q '^nexus-0\.1\.' "$data/nexus-install/owner" 2>/dev/null;then
+  echo "Istniejąca instalacja nie jest rozpoznawana. Pliki nie zostały zmienione.";exit 1
+ fi
+fi
+install -d "$dest" "$opt" "$units" "$data/nexus-install" "$data/applications"
+if [[ ! "$APPIMAGE" -ef "$opt/NEXUS.AppImage" ]]; then
+ temp=$(mktemp "$opt/.nexus.XXXXXXXX")
+ trap 'rm -f -- "$temp"' EXIT
+ install -m755 "$APPIMAGE" "$temp"
+ mv -fT -- "$temp" "$opt/NEXUS.AppImage"
+fi
+install -m755 "$root/launcher" "$dest/nexus.new"
+mv -fT -- "$dest/nexus.new" "$dest/nexus"
+install -Dm644 "$root/$id.svg" "$data/icons/hicolor/scalable/apps/$id.svg"
+while IFS= read -r line;do
+ if [[ "$line" == Exec=nexus* ]];then
+  printf 'Exec="%s/nexus"%s\n' "$dest" "${line#Exec=nexus}"
+ else printf '%s\n' "$line";fi
+done < "$root/$id.desktop" > "$data/applications/$id.desktop"
+for f in "$root"/systemd/*;do
+ sed 's|^ExecStart=/usr/bin/nexus |ExecStart="%h/.local/bin/nexus" |' "$f" > "$units/${f##*/}"
+done
+printf 'nexus-0.1.1-appimage\n' >"$data/nexus-install/owner"
+if command -v update-desktop-database >/dev/null;then update-desktop-database "$data/applications" || true;fi
+echo "Zainstalowano NEXUS dla bieżącego użytkownika. Uruchom z Rofi albo $dest/nexus"
+if systemctl --user daemon-reload && systemctl --user enable --now nexus.timer;then
+ echo "Timer jest włączony."
+ if systemctl --user is-active --quiet nexus-tray.service;then systemctl --user restart nexus-tray.service;fi
+else
+ echo 'Nie udało się uruchomić timera. Włącz go w ustawieniach po zalogowaniu do sesji graficznej.' >&2;exit 1
+fi

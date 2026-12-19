@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd -- "$(dirname -- "$0")" && pwd -P)
+case ${1:-} in
+  --install) exec "$root/integrate" ;;
+  --uninstall) exec "$root/uninstall.sh" ;;
+  --help) printf '%s\n' 'NEXUS AppImage · --install (Rofi + timer), --uninstall (zachowaj profil)' ;;
+esac
+export NEXUS_APPIMAGE_LAUNCHER="$root/AppRun"
+if [[ -n ${APPIMAGE:-} && -f $APPIMAGE ]]; then
+ export NEXUS_APPIMAGE_LAUNCHER="$APPIMAGE"
+ if [[ $APPIMAGE == "$HOME/.local/opt/nexus/NEXUS.AppImage" && -x "$HOME/.local/bin/nexus" ]]; then
+  export NEXUS_APPIMAGE_LAUNCHER="$HOME/.local/bin/nexus"
+ fi
+fi
+export PATH="$root/usr/bin:$PATH"
+exec "$root/usr/bin/nexus" "$@"

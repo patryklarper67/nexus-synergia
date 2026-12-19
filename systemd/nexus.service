@@ -1,0 +1,10 @@
+[Unit]
+Description=NEXUS – odświeżenie dziennika
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/nexus --timer
+TimeoutStartSec=180
+UMask=0077
+NoNewPrivileges=true
+LimitCORE=0

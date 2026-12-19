@@ -1,0 +1,12 @@
+[Unit]
+Description=NEXUS – synchronizacja co 10 minut
+
+[Timer]
+OnCalendar=*-*-* *:00/10:00
+OnStartupSec=90s
+AccuracySec=15s
+Persistent=true
+Unit=nexus.service
+
+[Install]
+WantedBy=timers.target

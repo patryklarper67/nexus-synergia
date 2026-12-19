@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+image="$HOME/.local/opt/nexus/NEXUS.AppImage"
+if [[ ! -r /dev/fuse || ! -w /dev/fuse ]];then
+ exec "$image" --appimage-extract-and-run "$@"
+fi
+exec "$image" "$@"

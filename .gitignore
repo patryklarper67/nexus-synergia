@@ -1,0 +1,13 @@
+/target/
+/bin/
+/dist/
+*.AppImage
+*.db
+*.db-*
+*.sqlite*
+*.csv
+*.log
+.env*
+*.key
+*.pem
+__pycache__/

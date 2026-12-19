@@ -1,0 +1,26 @@
+[package]
+name = "nexus"
+version = "0.1.1"
+edition = "2021"
+rust-version = "1.91"
+default-run = "nexus"
+[dependencies]
+anyhow="1"
+chrono={version="0.4",features=["serde"]}
+serde={version="1",features=["derive"]}
+serde_json="1"
+rusqlite={version="0.37",features=["bundled"]}
+tokio={version="1",features=["rt","time","macros","net"]}
+reqwest={version="0.12",default-features=false,features=["rustls-tls-native-roots","cookies","json","gzip"]}
+gtk={package="gtk4",version="0.10",features=["v4_12"]}
+csv="1"
+base64="0.22"
+ksni="0.3"
+libc="0.2"
+[profile.dev]
+debug=0
+[profile.release]
+opt-level=2
+strip=true
+[profile.release.package.gtk4]
+opt-level=0

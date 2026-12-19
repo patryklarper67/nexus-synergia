@@ -1,0 +1,12 @@
+[Unit]
+Description=NEXUS – ikona zasobnika
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/nexus --tray
+UMask=0077
+Restart=on-failure
+RestartSec=20
+
+[Install]
+WantedBy=graphical-session.target

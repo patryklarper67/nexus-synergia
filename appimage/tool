@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+base=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
+name=${0##*/}
+export LD_LIBRARY_PATH="$base/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+if [[ $name == nexus-gtk ]];then
+ export XDG_DATA_DIRS="$base/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+ export GSETTINGS_SCHEMA_DIR="$base/share/glib-2.0/schemas"
+ cache=$(mktemp "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/nexus-pixbuf.XXXXXXXX")
+ trap 'rm -f -- "$cache"' EXIT
+ "$base/libexec/gdk-pixbuf-query-loaders" "$base/libexec/libpixbufloader_svg.so" > "$cache"
+ export GDK_PIXBUF_MODULE_FILE="$cache"
+ "$base/bin/nexus-gtk.bin" "$@"
+else
+ exec "$base/libexec/$name" "$@"
+fi

@@ -1,0 +1,28 @@
+[Desktop Entry]
+Type=Application
+Name=NEXUS
+Comment=Nieoficjalny klient dziennika Librus Synergia
+Exec=nexus
+Icon=pl.nexus.Synergia
+Terminal=false
+StartupNotify=true
+StartupWMClass=pl.nexus.Synergia
+Categories=Education;
+Keywords=Librus;Synergia;Oceny;Szkoła;
+Actions=Grades;Schedule;Messages;Widget;
+
+[Desktop Action Grades]
+Name=Oceny
+Exec=nexus --grades
+
+[Desktop Action Schedule]
+Name=Plan lekcji
+Exec=nexus --schedule
+
+[Desktop Action Messages]
+Name=Wiadomości
+Exec=nexus --messages
+
+[Desktop Action Widget]
+Name=Pokaż lub zamknij widget
+Exec=nexus --widget
